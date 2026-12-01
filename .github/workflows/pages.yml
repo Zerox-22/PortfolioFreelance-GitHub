@@ -1,0 +1,40 @@
+name: Publier le portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+          dotnet-quality: preview
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: dotnet publish PortfolioFreelance.csproj -c Release -o publish
+      - run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path('publish/wwwroot/index.html')
+          base=os.environ['BASE'].rstrip('/')+'/'
+          p.write_text(p.read_text().replace('<base href="/"/>',f'<base href="{base}"/>'))
+          PY
+          touch publish/wwwroot/.nojekyll
+        env:
+          BASE: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: publish/wwwroot
+      - uses: actions/deploy-pages@v4
+        id: deployment
