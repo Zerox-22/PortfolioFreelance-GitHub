@@ -1,5 +1,9 @@
 @page "/"
+@using System.Net.Http.Json
+@using Microsoft.JSInterop
 @using PortfolioFreelance.Models
+@inject IJSRuntime JS
+@inject HttpClient Http
 
 <div class="site @(clair ? "clair" : "")">
     <header>
@@ -9,7 +13,7 @@
             <a href="#competences">Compétences</a>
             <a href="#services">Services</a>
             <a href="#contact">Contact</a>
-            <button @onclick="() => clair = !clair" aria-label="Changer de thème">
+            <button @onclick="BasculerTheme" aria-label="Changer de thème" aria-pressed="@clair">
                 @(clair ? "☾" : "☀")
             </button>
         </nav>
@@ -42,11 +46,11 @@
             <div class="filters">
                 @foreach (var f in PortfolioData.Filtres)
                 {
-                    <button class="@(filtre == f ? "active" : "")" @onclick="() => filtre = f">@f</button>
+                    <button class="@(filtre == f.Categorie ? "active" : "")" @onclick="() => filtre = f.Categorie">@f.Libelle</button>
                 }
             </div>
             <div class="cards">
-                @foreach (var p in PortfolioData.Projets.Where(p => filtre == "Tous" || p.Categorie == filtre))
+                @foreach (var p in PortfolioData.Projets.Where(p => filtre is null || p.Categorie == filtre))
                 {
                     <article>
                         <div class="art">@p.Symbole</div>
@@ -85,18 +89,13 @@
             <p class="tag">04 / MON PROJET FREELANCE</p>
             <h2>Services envisagés</h2>
             <div class="cards">
-                <article>
-                    <h3>Sites web</h3>
-                    <p>Sites vitrines, portfolios et interfaces responsives avec Blazor.</p>
-                </article>
-                <article>
-                    <h3>Développement C#</h3>
-                    <p>Prototypes, outils et automatisation de tâches.</p>
-                </article>
-                <article>
-                    <h3>Création de jeux</h3>
-                    <p>Prototypes Unity, interfaces et systèmes de gameplay.</p>
-                </article>
+                @foreach (var s in PortfolioData.Services)
+                {
+                    <article>
+                        <h3>@s.Titre</h3>
+                        <p>@s.Description</p>
+                    </article>
+                }
             </div>
         </section>
 
@@ -108,11 +107,18 @@
                 <article>
                     <h3>Me contacter</h3>
                     <p>Zeroxed · Plaintel, Bretagne, France</p>
-                    <form action="@PortfolioData.FormspreeUrl" method="POST" class="contact-form">
-                        <input type="text" name="name" placeholder="Votre nom" required />
-                        <input type="email" name="email" placeholder="Votre e-mail" required />
-                        <textarea name="message" rows="4" placeholder="Votre message" required></textarea>
-                        <button type="submit" class="cta">Envoyer</button>
+                    <form @onsubmit="EnvoyerMessage" class="contact-form">
+                        <input type="text" name="_gotcha" @bind="honeypot" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
+                        <input type="text" name="name" @bind="nom" placeholder="Votre nom" required />
+                        <input type="email" name="email" @bind="email" placeholder="Votre e-mail" required />
+                        <textarea name="message" rows="4" @bind="message" placeholder="Votre message" required></textarea>
+                        <button type="submit" class="cta" disabled="@envoiEnCours">
+                            @(envoiEnCours ? "Envoi en cours..." : "Envoyer")
+                        </button>
+                        @if (!string.IsNullOrEmpty(statutEnvoi))
+                        {
+                            <p role="status">@statutEnvoi</p>
+                        }
                     </form>
                 </article>
                 <article>
@@ -125,10 +131,82 @@
         </section>
     </main>
 
-    <footer>© 2026 LE MOINE Jérémy — Zeroxed · Portfolio V1.1.3 · Blazor &amp; C#</footer>
+    <footer>© @DateTime.Now.Year LE MOINE Jérémy — Zeroxed · Portfolio V1.1.3 · Blazor &amp; C#</footer>
 </div>
 
 @code {
     private bool clair;
-    private string filtre = "Tous";
+    private CategorieProjet? filtre;
+    private string nom = "";
+    private string email = "";
+    private string message = "";
+    private string honeypot = "";
+    private bool envoiEnCours;
+    private string statutEnvoi = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var saved = await JS.InvokeAsync<string?>("localStorage.getItem", "theme-clair");
+            clair = saved == "true";
+        }
+        catch
+        {
+            // Ignorer si localStorage est indisponible
+        }
+    }
+
+    private async Task BasculerTheme()
+    {
+        clair = !clair;
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", "theme-clair", clair ? "true" : "false");
+        }
+        catch
+        {
+            // Ignorer si localStorage est indisponible
+        }
+    }
+
+    private async Task EnvoyerMessage()
+    {
+        if (!string.IsNullOrEmpty(honeypot))
+        {
+            statutEnvoi = "Merci, votre message a bien été envoyé.";
+            return;
+        }
+
+        envoiEnCours = true;
+        statutEnvoi = "";
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, PortfolioData.FormspreeUrl);
+            request.Headers.Add("Accept", "application/json");
+            request.Content = JsonContent.Create(new { name = nom, email, message });
+
+            using var response = await Http.SendAsync(request);
+            if (response.IsSuccessStatusCode)
+            {
+                statutEnvoi = "Merci, votre message a bien été envoyé.";
+                nom = "";
+                email = "";
+                message = "";
+            }
+            else
+            {
+                statutEnvoi = "Une erreur est survenue lors de l'envoi. Veuillez réessayer.";
+            }
+        }
+        catch
+        {
+            statutEnvoi = "Impossible d'envoyer le message pour le moment.";
+        }
+        finally
+        {
+            envoiEnCours = false;
+        }
+    }
 }
