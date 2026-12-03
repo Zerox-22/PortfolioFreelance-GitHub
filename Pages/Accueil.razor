@@ -211,7 +211,10 @@
             }
             else
             {
-                statutEnvoi = "Une erreur est survenue lors de l'envoi. Veuillez réessayer.";
+                var detail = await response.Content.ReadAsStringAsync();
+                statutEnvoi = string.IsNullOrWhiteSpace(detail)
+                    ? $"Erreur {(int)response.StatusCode} ({response.ReasonPhrase}) lors de l'envoi."
+                    : $"Erreur {(int)response.StatusCode} : {detail}";
             }
         }
         catch
