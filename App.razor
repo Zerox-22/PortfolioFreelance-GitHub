@@ -1,3 +1,13 @@
-@using PortfolioFreelance.Pages
-
-<Accueil />
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" />
+    </Found>
+    <NotFound>
+        <PageTitle>Page introuvable</PageTitle>
+        <main class="hero not-found">
+            <h1>Page introuvable</h1>
+            <p>La page demandée n'existe pas.</p>
+            <a class="cta" href="">Retour à l'accueil</a>
+        </main>
+    </NotFound>
+</Router>
