@@ -42,7 +42,6 @@ public static class PortfolioData
 {
     public const string FormspreeUrl = "https://formspree.io/f/meakjanb";
     public const string Github = "https://github.com/Zerox-22";
-    public const string PortfolioWeb = "https://zerox-22.github.io/PortfolioFreelance/";
     public const string SiteWeb = "https://zerox-22.github.io/Site_jeux_videos/";
 
     public static readonly (CategorieProjet? Categorie, string Libelle)[] Filtres =
@@ -73,10 +72,6 @@ public static class PortfolioData
         new("World Generator", CategorieProjet.JeuxVideo, "En développement",
             "Projet de génération de mondes 3D et intégration de personnages.",
             "Unity · 3D", "◇"),
-        new("Portfolio Freelance", CategorieProjet.Web, "En ligne",
-            "Site personnel présentant mes créations et mon parcours.",
-            "Blazor · C# · .NET 11 · GitHub Pages", "</>",
-            PortfolioWeb, "Visiter le portfolio"),
         new("GameDev OS", CategorieProjet.Outils, "Projet personnel",
             "Organisation gamifiée des activités, projets et objectifs.",
             "Excel · Calc", "▦"),
