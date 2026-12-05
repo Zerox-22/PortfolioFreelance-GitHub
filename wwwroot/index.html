@@ -7,6 +7,14 @@
   <title>LE MOINE Jérémy | Zeroxed — Portfolio développeur</title>
   <base href="/" />
   <link rel="stylesheet" href="css/site.css">
+  <script>
+    // Applique le thème avant le chargement de Blazor (évite un flash sombre).
+    try {
+      var choix = localStorage.getItem('theme-clair');
+      var clair = choix === null ? window.matchMedia('(prefers-color-scheme: light)').matches : choix === 'true';
+      if (clair) document.documentElement.classList.add('clair');
+    } catch (e) { }
+  </script>
 </head>
 <body>
   <div id="app">Chargement du portfolio…</div>
