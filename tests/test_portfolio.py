@@ -9,7 +9,7 @@ import sys
 from playwright.sync_api import sync_playwright, expect
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "https://zerox-22.github.io/PortfolioFreelance-GitHub/"
-ATTENDUS = {"Tous": 10, "Jeux vidéo": 3, "Applications mobiles": 1, "Web": 1, "Outils": 4, "Création 3D": 1}
+ATTENDUS = {"Tous": 11, "Jeux vidéo": 3, "Applications mobiles": 1, "Web": 1, "Outils": 5, "Création 3D": 1}
 resultats = []
 
 
@@ -28,6 +28,12 @@ def tester_filtres(page):
     autres = page.locator(".filters button[aria-pressed='true']").count()
     verifier("Un seul filtre actif à la fois", autres == 1, f"{autres} actif(s)")
     page.locator(".filters button", has_text="Tous").click()
+
+
+def tester_lien_procopypaste(page):
+    carte = page.locator("#projets .cards article").filter(has=page.get_by_role("heading", name="ProCopyPaste", exact=True))
+    lien = carte.locator('a[href="https://drive.google.com/file/d/118Q6WXXW3-FkCkPq_pEONxQJqvF2NYUQ/view"]')
+    verifier("Lien Google Drive ProCopyPaste", carte.count() == 1 and lien.count() == 1)
 
 
 def tester_theme(page):
@@ -97,6 +103,7 @@ def main():
         page.goto(URL)
         page.wait_for_selector(".filters button")
         tester_filtres(page)
+        tester_lien_procopypaste(page)
         tester_theme(page)
         tester_formulaire(page)
         verifier("Aucune erreur JavaScript", not erreurs, "; ".join(erreurs))
