@@ -9,7 +9,7 @@ import sys
 from playwright.sync_api import sync_playwright, expect
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "https://zerox-22.github.io/PortfolioFreelance-GitHub/"
-ATTENDUS = {"Tous": 9, "Jeux vidéo": 3, "Applications mobiles": 1, "Web": 1, "Outils": 3, "Création 3D": 1}
+ATTENDUS = {"Tous": 10, "Jeux vidéo": 3, "Applications mobiles": 1, "Web": 1, "Outils": 4, "Création 3D": 1}
 resultats = []
 
 
