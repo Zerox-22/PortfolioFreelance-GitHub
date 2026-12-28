@@ -90,7 +90,9 @@ public static class PortfolioData
             "Unity · C#", "♠"),
         new("Créations Blender", CategorieProjet.Creation3D, "Apprentissage",
             "Modélisation et création de ressources 3D.",
-            "Blender · 3D", "△")
+            "Blender · 3D", "△",
+            "https://drive.google.com/file/d/1MHOYP2arisMizU6unETUPKdh-RYAZnis/view",
+            "Télécharger sur Google Drive")
     ];
 
     public static readonly Competence[] Competences =
